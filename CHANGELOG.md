@@ -12,6 +12,10 @@ here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Folding an apps group with a set height on a phone no longer leaves a gap below its title.** (#1317)
+
 ## [3.9.0-rc.1] - 2026-12-26
 
 This week is about how CtrlCenter looks and how its boards are made. Themes

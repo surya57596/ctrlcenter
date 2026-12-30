@@ -4067,6 +4067,23 @@ async function sizedCells(ctx) {
     await appsTiles("");
     const shown = await eventually(page, () => appsTiles(null), (b) => b.scrolls && b.marked, 5_000);
     if (!shown.ok) throw new Error(`with its rows back, the tile box has no fade: ${JSON.stringify(shown.state)}`);
+    // Folding a sized apps group on a phone leaves only its heading (#1317).
+    const wide = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fold = page.locator("main .widget-sized > section > [data-phone-fold]");
+    const toggle = fold.locator("button").first();
+    await toggle.press("Enter");
+    await fold.locator('[aria-expanded="false"]').waitFor({ timeout: 5_000 });
+    const { cell, heading } = await fold.evaluate((el) => ({
+      cell: el.closest(".widget-sized").offsetHeight,
+      heading: el.offsetHeight,
+    }));
+    if (cell !== heading) throw new Error(`folded apps group is ${cell}px tall for a ${heading}px heading`);
+    await toggle.press("Space");
+    await fold.locator('[aria-expanded="true"]').waitFor({ timeout: 5_000 });
+    const reopened = await fold.evaluate((el) => el.closest(".widget-sized").offsetHeight);
+    if (reopened !== 220) throw new Error(`reopened apps group is ${reopened}px tall, not 220`);
+    await page.setViewportSize(wide);
     // The editor's preview of the apps card is the same 220px.
     await page.goto(`${base}/b/infra?edit=1`);
     const frame = page.locator('main .grid > [data-widget-id="apps"]');

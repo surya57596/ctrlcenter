@@ -2291,6 +2291,13 @@ body {
   }
 }
 
+/* Override the cell's inline height only while its apps are folded (#1317). */
+.widget-sized:has(> section > [data-phone-fold="closed"]) {
+  @variant on-phone {
+    height: auto !important;
+  }
+}
+
 /* Folded groups of apps on a phone (#642) read as a list (#900): between
    two folded ones the board's row gap gives way to 12px, where each heading
    stood about 85px below the last. --cell-bleed is the row gap, capped. */
